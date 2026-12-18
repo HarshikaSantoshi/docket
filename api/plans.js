@@ -2,7 +2,7 @@
 //   GET    ?code=...                       -> all your plans
 //   GET    ?code=...&id=...&format=ics     -> one plan as a calendar file (with its alert)
 //   POST   { code, text, now?, tz? }       -> reads the message, saves the plans it finds
-//   PATCH  { code, id, status?, done? }    -> mark a maybe as confirmed, or a to-do as done
+//   PATCH  { code, id, status?, done?, title?, people?, location?, notes? } -> confirm, tick off or edit a plan
 //   DELETE ?code=...&id=...                -> remove a plan
 // POST answers in the same shape as /api/extract, so an existing Shortcut only
 // needs its URL changed and a "code" field added.
@@ -42,16 +42,27 @@ export default async function handler(req, res) {
       const text = String(body.text || body.input || "").trim();
       if (!text) return send(res, 400, { ok: false, message: "Nothing to read. Share a message, a screenshot or an event link." });
       const found = await extractPlans({ text, now: body.now, tz: body.tz });
-      const added = found.map((p) => ({ ...p, id: newId(), done: false, source: String(body.source || "").slice(0, 40), added_at: new Date().toISOString() }));
+      // Skip plans already on this Docket (same start time and same title or place), so
+      // sharing the same chat twice doesn't add it twice.
+      const existing = await listPlans(code);
+      const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const isDupe = (p) => existing.some((e) => e.start_iso === p.start_iso &&
+        (norm(e.title) === norm(p.title) || (p.location && norm(e.location).startsWith(norm(p.location).split(" ").slice(0, 3).join(" ")))));
+      const fresh = found.filter((p) => !isDupe(p));
+      const skipped = found.length - fresh.length;
+      const added = fresh.map((p) => ({ ...p, id: newId(), done: false, source: String(body.source || "").slice(0, 40), added_at: new Date().toISOString() }));
       await savePlans(code, added);
       return send(res, 200, {
         ok: true,
         count: added.length,
         plans: added,
         first: added[0] || null,
+        skipped,
         message: added.length
           ? `Added to your Docket:\n${added.map((p) => p.line).join("\n")}`
-          : "No plans found in that. Try sharing the message where the time was agreed.",
+          : skipped
+            ? "Already on your Docket."
+            : "No plans found in that. Try sharing the message where the time was agreed.",
       });
     }
 
@@ -63,6 +74,11 @@ export default async function handler(req, res) {
         plan.calendar_title = plan.status === "maybe" ? `Maybe: ${plan.title}` : plan.title;
       }
       if (typeof body.done === "boolean") plan.done = body.done;
+      if (typeof body.title === "string" && body.title.trim()) plan.title = body.title.trim().slice(0, 120);
+      if (typeof body.location === "string") plan.location = body.location.trim().slice(0, 200);
+      if (typeof body.notes === "string") plan.notes = body.notes.trim().slice(0, 300);
+      if (Array.isArray(body.people)) plan.people = body.people.map((n) => String(n).trim()).filter(Boolean).slice(0, 10);
+      plan.calendar_title = plan.status === "maybe" ? `Maybe: ${plan.title}` : plan.title;
       await savePlans(code, [plan]);
       return send(res, 200, { ok: true, plan });
     }
