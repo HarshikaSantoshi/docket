@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Docket</title>
+<meta name="description" content="Everything you said yes to, day by day.">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10151F" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Docket">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #F4F6F8;
+    --surface: #FFFFFF;
+    --ink: #15213B;
+    --muted: #5B6577;
+    --rule: #DDE2E8;
+    --butter: #FDEBB4;
+    --mint: #CFEFDA;
+    --sky: #D4E6FB;
+    --lilac: #E4D9FA;
+    --peach: #FFDCC9;
+    --rose: #F9D9E1;
+    --card-ink: #15213B;
+    --accent: #2F5BD3;
+    --danger: #B4352B;
+    --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #10151F;
+      --surface: #1A2130;
+      --ink: #E6EAF1;
+      --muted: #98A2B3;
+      --rule: #2A3344;
+      --butter: #E9D79E;
+      --mint: #B7DDC4;
+      --sky: #BBD2EC;
+      --lilac: #CEC2EC;
+      --peach: #EEC6B1;
+      --rose: #E7C2CC;
+      --accent: #8FB0FF;
+      --danger: #FF8A7E;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.45 var(--font);
+         padding: env(safe-area-inset-top, 0px) 0 calc(env(safe-area-inset-bottom, 0px) + 6.5rem); min-height: 100vh; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .wrap { max-width: 34rem; margin: 0 auto; padding: 1rem 1rem 0; }
+
+  /* Header */
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-top: .5rem; }
+  .date { font-weight: 800; font-stretch: 118%; font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.01em; }
+  .clock { color: var(--muted); font-weight: 500; margin-top: .15rem; }
+  .icon-btn { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; cursor: pointer; }
+  .icon-btn svg { width: 1.2rem; height: 1.2rem; }
+
+  /* Day strip */
+  .strip { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .4rem; margin: 1.1rem 0 .6rem; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; }
+  .day { background: transparent; border: 0; border-radius: 12px; padding: .45rem 0 .5rem; cursor: pointer; display: grid; justify-items: center; gap: .1rem; }
+  .day .dw { font-size: .72rem; font-weight: 600; color: var(--muted); }
+  .day .dn { font-weight: 750; font-stretch: 112%; font-size: 1.08rem; }
+  .day .dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+  .day.has .dot { background: var(--muted); }
+  .day.today .dn { color: var(--accent); }
+  .day[aria-pressed="true"] { background: var(--ink); }
+  .day[aria-pressed="true"] .dw, .day[aria-pressed="true"] .dn { color: var(--bg); }
+  .day[aria-pressed="true"].has .dot { background: var(--bg); }
+  .arrow { background: transparent; border: 0; width: 2rem; height: 2.6rem; cursor: pointer; color: var(--muted); font-size: 1.3rem; }
+
+  .dayhead { display: flex; justify-content: space-between; align-items: baseline; margin: .9rem 0 .7rem; }
+  .dayhead h2 { margin: 0; font-weight: 700; font-size: 1.05rem; }
+  .dayhead button { background: none; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; padding: .2rem; }
+
+  /* Plan cards */
+  .list { display: grid; gap: .6rem; }
+  .card { position: relative; border-radius: 16px; padding: .85rem 1rem; color: var(--card-ink); cursor: pointer; border: 1.5px solid transparent; text-align: left; width: 100%; }
+  .card.maybe { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.45) 0 10px, transparent 10px 20px); border-style: dashed; border-color: rgba(21,33,59,.35); }
+  .card .row { display: flex; align-items: center; gap: .5rem; }
+  .card .emoji { font-size: 1.15rem; line-height: 1; }
+  .card .title { font-weight: 700; font-size: 1.02rem; flex: 1; min-width: 0; }
+  .card .time { font-size: .9rem; margin-top: .15rem; opacity: .85; }
+  .card .place { font-size: .88rem; opacity: .75; margin-top: .05rem; }
+  .card .badge { font-size: .72rem; font-weight: 700; border: 1.5px solid currentColor; border-radius: 999px; padding: .05rem .45rem; opacity: .8; }
+  .meta { display: flex; justify-content: space-between; align-items: flex-end; gap: .75rem; }
+  .people { display: flex; flex: none; padding-left: .35rem; }
+  .people span { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--card-ink); color: #fff; font-size: .7rem; font-weight: 700; display: grid; place-items: center; margin-left: -.35rem; border: 2px solid rgba(255,255,255,.7); }
+  .card.done .title { text-decoration: line-through; opacity: .6; }
+  .check { width: 1.35rem; height: 1.35rem; border-radius: 6px; border: 2px solid var(--card-ink); display: grid; place-items: center; flex: none; background: transparent; padding: 0; cursor: pointer; }
+  .check svg { width: .9rem; height: .9rem; opacity: 0; }
+  .card.done .check svg { opacity: 1; }
+  .more { margin-top: .7rem; padding-top: .6rem; border-top: 1px solid rgba(21,33,59,.15); display: grid; gap: .55rem; }
+  .more .notes { font-size: .9rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .actions a, .actions button { font-size: .85rem; font-weight: 600; color: var(--card-ink); background: rgba(255,255,255,.55); border: 1px solid rgba(21,33,59,.2); border-radius: 999px; padding: .35rem .8rem; text-decoration: none; cursor: pointer; }
+  .actions .del { color: #8E271F; }
+
+  .empty { text-align: center; color: var(--muted); padding: 2.5rem 1rem; border: 1.5px dashed var(--rule); border-radius: 16px; }
+  .empty strong { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: .3rem; }
+
+  /* Add bar */
+  .addbar { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid var(--rule); padding: .7rem 1rem calc(env(safe-area-inset-bottom, 0px) + .7rem); }
+  .addbar form { max-width: 34rem; margin: 0 auto; display: flex; gap: .5rem; align-items: flex-end; }
+  .addbar textarea { flex: 1; resize: none; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: .7rem .85rem; max-height: 8rem; min-height: 2.9rem; }
+  .addbar .go { background: var(--ink); color: var(--bg); border: 0; border-radius: 14px; padding: 0 1.1rem; height: 2.9rem; font-weight: 700; cursor: pointer; }
+  .addbar .go:disabled { opacity: .5; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 5.4rem); background: var(--ink); color: var(--bg); padding: .6rem 1rem; border-radius: 12px; font-size: .92rem; max-width: calc(100% - 2rem); white-space: pre-line; z-index: 5; }
+  .toast.error { background: var(--danger); color: #fff; }
+
+  /* Settings sheet */
+  dialog { border: 0; border-radius: 20px; padding: 1.3rem; max-width: 30rem; width: calc(100% - 2rem); background: var(--surface); color: var(--ink); }
+  dialog::backdrop { background: rgba(10, 14, 22, .45); }
+  dialog h3 { margin: 0 0 .4rem; font-weight: 750; font-size: 1.15rem; }
+  dialog p { margin: .3rem 0 .8rem; color: var(--muted); font-size: .92rem; }
+  .code { font: 700 1.25rem/1 var(--font); letter-spacing: .08em; background: var(--bg); border-radius: 12px; padding: .8rem; text-align: center; user-select: all; }
+  dialog input { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 12px; padding: .7rem .8rem; }
+  .sheet-row { display: flex; gap: .5rem; margin-top: .5rem; }
+  .btn { background: var(--ink); color: var(--bg); border: 0; border-radius: 12px; padding: .65rem 1rem; font-weight: 700; cursor: pointer; }
+  .btn.quiet { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
+  dialog hr { border: 0; border-top: 1px solid var(--rule); margin: 1.1rem 0; }
+  dialog code { font-size: .82rem; word-break: break-all; background: var(--bg); padding: .1rem .3rem; border-radius: 4px; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card { animation: in .25s ease-out both; }
+    @keyframes in { from { opacity: 0; transform: translateY(4px); } }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div>
+      <div class="date" id="date"></div>
+      <div class="clock" id="clock"></div>
+    </div>
+    <button class="icon-btn" id="openSettings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </header>
+
+  <nav class="strip" aria-label="Choose a day">
+    <button class="arrow" id="prevWeek" aria-label="Previous days">‹</button>
+    <div class="days" id="days"></div>
+    <button class="arrow" id="nextWeek" aria-label="Next days">›</button>
+  </nav>
+
+  <div class="dayhead">
+    <h2 id="dayTitle"></h2>
+    <button id="goToday" hidden>Today</button>
+  </div>
+  <section class="list" id="list" aria-live="polite"></section>
+</main>
+
+<div class="addbar">
+  <form id="addForm">
+    <textarea id="addText" rows="1" placeholder="Paste a message with a plan" aria-label="Paste a message with a plan"></textarea>
+    <button class="go" id="addBtn" type="submit">Add</button>
+  </form>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<dialog id="settings">
+  <h3>Your Docket code</h3>
+  <p>Your plans are saved under this private code. There's no account; use the same code on another phone to see the same plans.</p>
+  <div class="code" id="codeShow"></div>
+  <div class="sheet-row"><button class="btn quiet" id="copyCode" type="button">Copy code</button></div>
+  <hr>
+  <h3>Use a code from another device</h3>
+  <div class="sheet-row"><input id="codeInput" autocomplete="off" spellcheck="false" placeholder="Paste your code"><button class="btn" id="useCode" type="button">Use</button></div>
+  <hr>
+  <h3>Add plans from anywhere</h3>
+  <p><strong>Android:</strong> after adding Docket to your Home Screen, it appears in the share menu. Share any message to it.</p>
+  <p><strong>iPhone:</strong> in your Docket Shortcut, set Get Contents of URL to <code>https://get-my-docket.vercel.app/api/plans</code> and add a JSON text field <code>code</code> with your code.</p>
+  <div class="sheet-row"><button class="btn" id="closeSettings" type="button">Done</button></div>
+</dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const COLORS = ["butter", "mint", "sky", "lilac", "peach", "rose"];
+
+// ---------- Your private code ----------
+function makeCode() {
+  const a = new Uint8Array(12); crypto.getRandomValues(a);
+  return Array.from(a, (b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+}
+function getCode() {
+  let c = null;
+  try { c = localStorage.getItem("docket-code"); } catch {}
+  if (!c) { c = makeCode(); try { localStorage.setItem("docket-code", c); } catch {} }
+  return c;
+}
+let CODE = getCode();
+
+// ---------- Dates ----------
+const pad = (n) => String(n).padStart(2, "0");
+const localKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayKey = () => localKey(new Date());
+function keyToDate(k) { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }
+function addDays(k, n) { const d = keyToDate(k); d.setDate(d.getDate() + n); return localKey(d); }
+function nowIso() {
+  const d = new Date(), off = -d.getTimezoneOffset(), s = off >= 0 ? "+" : "-";
+  return `${localKey(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00${s}${pad(Math.floor(Math.abs(off) / 60))}:${pad(Math.abs(off) % 60)}`;
+}
+// Plans carry their own local wall-clock time; read it as written.
+const wall = (iso) => iso ? new Date(iso.slice(0, 19) + "Z") : null;
+const fmtTime = (iso) => wall(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+
+let selected = todayKey();
+let plans = [];
+try { plans = JSON.parse(localStorage.getItem("docket-plans") || "[]"); } catch {}
+
+function tick() {
+  const n = new Date();
+  $("date").textContent = n.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  $("clock").textContent = n.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+// ---------- Rendering ----------
+function dayPlans(k) { return plans.filter((p) => p.start_iso && p.start_iso.slice(0, 10) === k); }
+
+function renderStrip() {
+  const start = addDays(selected, -3);
+  const has = new Set(plans.map((p) => p.start_iso?.slice(0, 10)));
+  const t = todayKey();
+  $("days").innerHTML = Array.from({ length: 7 }, (_, i) => {
+    const k = addDays(start, i), d = keyToDate(k);
+    return `<button class="day ${has.has(k) ? "has" : ""} ${k === t ? "today" : ""}" data-k="${k}" aria-pressed="${k === selected}" aria-label="${d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}">
+      <span class="dw">${d.toLocaleDateString([], { weekday: "short" })}</span><span class="dn">${d.getDate()}</span><span class="dot"></span></button>`;
+  }).join("");
+  $("days").querySelectorAll(".day").forEach((b) => b.addEventListener("click", () => { selected = b.dataset.k; render(); }));
+}
+
+function colorFor(p) {
+  let h = 0; for (const ch of p.title) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return COLORS[h % COLORS.length];
+}
+function initials(name) { return name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase(); }
+
+function card(p) {
+  const todo = p.kind === "reminder";
+  const time = todo ? "To do" : p.all_day ? "All day" : `${fmtTime(p.start_iso)}${p.end_iso ? ` – ${fmtTime(p.end_iso)}` : ""}`;
+  const icsHref = `/api/plans?code=${encodeURIComponent(CODE)}&id=${encodeURIComponent(p.id)}&format=ics`;
+  return `<article class="card ${p.status === "maybe" ? "maybe" : ""} ${p.done ? "done" : ""}" style="background-color: var(--${colorFor(p)})" data-id="${esc(p.id)}" tabindex="0" aria-expanded="false">
+    <div class="row">
+      ${todo ? `<button class="check" data-act="done" aria-label="Mark done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></button>` : `<span class="emoji" aria-hidden="true">${esc(p.emoji || "📅")}</span>`}
+      <span class="title">${esc(p.title)}</span>
+      ${p.status === "maybe" ? `<span class="badge">Maybe</span>` : ""}
+    </div>
+    <div class="meta">
+      <div>
+        <div class="time">${esc(time)}</div>
+        ${p.location ? `<div class="place">${esc(p.location)}</div>` : ""}
+      </div>
+      ${p.people?.length ? `<div class="people">${p.people.slice(0, 4).map((n) => `<span title="${esc(n)}">${esc(initials(n))}</span>`).join("")}</div>` : ""}
+    </div>
+    <div class="more" hidden>
+      ${p.notes ? `<div class="notes">${esc(p.notes)}</div>` : ""}
+      ${p.people?.length ? `<div class="notes">With ${esc(p.people.join(", "))}</div>` : ""}
+      <div class="actions">
+        ${p.status === "maybe" ? `<button data-act="confirm">It's confirmed</button>` : ""}
+        <a href="${icsHref}">Add to phone calendar</a>
+        <button class="del" data-act="delete">Remove</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function render() {
+  renderStrip();
+  const d = keyToDate(selected), t = todayKey();
+  $("dayTitle").textContent = selected === t ? "Today" : selected === addDays(t, 1) ? "Tomorrow" : d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+  $("goToday").hidden = selected === t;
+  const list = dayPlans(selected).sort((a, b) => {
+    const rank = (p) => (p.kind === "reminder" ? 0 : p.all_day ? 1 : 2);
+    return rank(a) - rank(b) || a.start_iso.localeCompare(b.start_iso);
+  });
+  $("list").innerHTML = list.length ? list.map(card).join("")
+    : `<div class="empty"><strong>Nothing on your docket ${selected === t ? "today" : "this day"}.</strong>Paste a message below, or share one to Docket from any app.</div>`;
+  $("list").querySelectorAll(".card").forEach((el) => {
+    el.addEventListener("click", (e) => onCard(e, el));
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === el) onCard(e, el); });
+  });
+}
+
+// ---------- Actions ----------
+async function api(method, body, query = "") {
+  const res = await fetch(`/api/plans${query}`, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify({ code: CODE, ...body }) : undefined });
+  const data = await res.json().catch(() => ({ ok: false, message: "The server sent back something unreadable." }));
+  if (!res.ok || !data.ok) throw new Error(data.message || "Something went wrong.");
+  return data;
+}
+function save() { try { localStorage.setItem("docket-plans", JSON.stringify(plans)); } catch {} }
+
+async function load() {
+  try {
+    const data = await api("GET", null, `?code=${encodeURIComponent(CODE)}`);
+    plans = data.plans; save(); render();
+  } catch (err) { render(); toast(err.message, true); }
+}
+
+async function onCard(e, el) {
+  const id = el.dataset.id, p = plans.find((x) => x.id === id);
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  if (e.target.closest("a")) return; // let "Add to phone calendar" open
+  if (!act) {
+    const more = el.querySelector(".more"); more.hidden = !more.hidden;
+    el.setAttribute("aria-expanded", String(!more.hidden));
+    return;
+  }
+  e.stopPropagation();
+  try {
+    if (act === "done") { p.done = !p.done; render(); await api("PATCH", { id, done: p.done }); }
+    if (act === "confirm") { p.status = "confirmed"; render(); await api("PATCH", { id, status: "confirmed" }); toast("Marked as confirmed."); }
+    if (act === "delete") { plans = plans.filter((x) => x.id !== id); render(); await api("DELETE", null, `?code=${encodeURIComponent(CODE)}&id=${encodeURIComponent(id)}`); toast("Removed."); }
+    save();
+  } catch (err) { toast(err.message, true); load(); }
+}
+
+async function addText(text, source = "app") {
+  text = String(text || "").trim();
+  if (!text) return;
+  $("addBtn").disabled = true; $("addBtn").textContent = "…";
+  try {
+    const data = await api("POST", { text, now: nowIso(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, source });
+    if (!data.count) { toast(data.message, true); return; }
+    plans = plans.concat(data.plans); save();
+    const first = data.plans.find((p) => p.start_iso);
+    if (first) selected = first.start_iso.slice(0, 10);
+    render();
+    $("addText").value = ""; grow();
+    toast(data.count === 1 ? `Added: ${data.plans[0].title}` : `Added ${data.count} plans`);
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    $("addBtn").disabled = false; $("addBtn").textContent = "Add";
+  }
+}
+
+let toastTimer;
+function toast(msg, isError = false) {
+  const t = $("toast"); t.textContent = msg; t.className = `toast${isError ? " error" : ""}`; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 3200);
+}
+function grow() { const a = $("addText"); a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight, 128) + "px"; }
+
+// ---------- Wiring ----------
+$("addForm").addEventListener("submit", (e) => { e.preventDefault(); addText($("addText").value); });
+$("addText").addEventListener("input", grow);
+$("prevWeek").addEventListener("click", () => { selected = addDays(selected, -7); render(); });
+$("nextWeek").addEventListener("click", () => { selected = addDays(selected, 7); render(); });
+$("goToday").addEventListener("click", () => { selected = todayKey(); render(); });
+$("openSettings").addEventListener("click", () => { $("codeShow").textContent = CODE; $("settings").showModal(); });
+$("closeSettings").addEventListener("click", () => $("settings").close());
+$("copyCode").addEventListener("click", async () => { try { await navigator.clipboard.writeText(CODE); toast("Code copied."); } catch { toast("Select the code and copy it."); } });
+$("useCode").addEventListener("click", () => {
+  const c = $("codeInput").value.trim().toLowerCase();
+  if (!/^[a-z0-9]{10,32}$/.test(c)) { toast("That doesn't look like a Docket code.", true); return; }
+  CODE = c; try { localStorage.setItem("docket-code", c); } catch {}
+  $("settings").close(); toast("Switched to that Docket."); load();
+});
+// Swipe left or right to change day.
+let sx = null;
+$("list").addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+$("list").addEventListener("touchend", (e) => {
+  if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if (Math.abs(dx) > 60) { selected = addDays(selected, dx < 0 ? 1 : -1); render(); }
+});
+// Refresh when coming back to the app, so plans added from the Shortcut show up.
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+
+// Shared from another app (Android share menu): add it straight away.
+const params = new URLSearchParams(location.search);
+const shared = [params.get("title"), params.get("text"), params.get("url")].filter(Boolean).join("\n");
+if (shared) { history.replaceState(null, "", "/app"); addText(shared, "share"); }
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+tick(); setInterval(tick, 30000);
+render(); load();
+</script>
+</body>
+</html>

@@ -1,16 +1,44 @@
 # Setting up Docket on your iPhone
 
+**Saving plans to the Docket app:** in either shortcut below, use `https://get-my-docket.vercel.app/api/plans` as the URL with POST, and add a third JSON field `code` with your Docket code (open the app → ⚙︎ → Copy code). Plans then show up in the app. The answer has the same shape, so the rest of the shortcut works unchanged.
+
+**Back Tap (like Pluck):** make a tiny shortcut "Docket Screen": **Take Screenshot** → **Run Shortcut: Docket** (input: *Screenshot*). Then Settings → Accessibility → Touch → Back Tap → **Double Tap** → Docket Screen. On any chat (Instagram, Discord, Teams), double-tap the back of your phone.
+
 Docket is three small pieces in the Shortcuts app:
 
 1. **Docket**, the shortcut you share messages, screenshots and links to.
 2. **Morning summary**, an automation that tells you what's on today.
 3. **Optional automations** that catch confirmation emails and messages on their own.
 
-Replace `YOUR-SITE` below with your Docket address, for example `docket-yourname.vercel.app`.
+If you run your own copy, replace `get-my-docket.vercel.app` below with your address.
 
 ---
 
-## 1. The Docket shortcut
+## 1. The Docket shortcut (about 3 minutes)
+
+This version does the hard work on the server: Docket sends back a calendar file, and your iPhone shows its own **Add All** screen with the 1-hour reminder already set.
+
+Open **Shortcuts**, tap **+**, and name it **Docket**.
+
+1. Tap **ⓘ** at the bottom → turn on **Show in Share Sheet**. Tap the first line, **Receive … from Share Sheet**, and choose **Text, URLs, Images, Rich Text** and **Safari web pages**. Set **If there's no input** to **Get Clipboard**.
+2. Add **Get Images from Input** (input: *Shortcut Input*), then **Count** (*Images*).
+3. Add **If** *Count* **is greater than** `0`:
+   - Inside **If**: **Extract Text from Image** (*Images*), then **Set Variable** `Message`.
+   - Inside **Otherwise**: **Get Text from Input** (*Shortcut Input*), then **Set Variable** `Message`.
+4. Add **Current Date** → **Format Date** (Date Format **ISO 8601**, **Include ISO 8601 Time** on) → **Set Variable** `Now`.
+5. Add **URL Encode** (*Message*) → **Set Variable** `Text`. Add **URL Encode** (*Now*) → **Set Variable** `When`.
+6. Add **URL**: `https://get-my-docket.vercel.app/api/ics?text=` then insert *Text*, then type `&now=` and insert *When*.
+7. Add **Open URLs**.
+
+That's it. Share a message to Docket, and your iPhone opens the plans with **Add All**. Tap it, and they're on your calendar with alerts.
+
+**Try it:** in Messages or WhatsApp, long-press a message where a plan was agreed → **Share** → **Docket**.
+
+If nothing in the message is a plan, you'll see a short "No plans found" page instead.
+
+<details>
+<summary>Detailed version: confirm each plan inside the Shortcut</summary>
+
 
 Open **Shortcuts**, tap **+**, and name it **Docket**.
 
@@ -32,7 +60,7 @@ Open **Shortcuts**, tap **+**, and name it **Docket**.
 
 8. Add **Current Date**, then **Format Date** → Date Format **ISO 8601**, and turn on **Include ISO 8601 Time**. Add **Set Variable** → `Now`.
 9. Add **Get Contents of URL**:
-   - URL: `https://YOUR-SITE/api/extract`
+   - URL: `https://get-my-docket.vercel.app/api/extract`
    - Method: **POST**
    - Request Body: **JSON**, with two **Text** fields: `text` = *Message*, `now` = *Now*
 
@@ -57,6 +85,10 @@ Open **Shortcuts**, tap **+**, and name it **Docket**.
 13. Add **Get Dictionary Value** → `count` in *Contents of URL*. Add **If** *count* **is** `0` → **Show Notification** with `message` from *Contents of URL*.
 
 **Try it:** in Messages or WhatsApp, long-press a message where a plan was agreed → **Share** → **Docket**.
+
+---
+
+</details>
 
 ---
 

@@ -15,6 +15,12 @@ Why this project is built the way it is. Written from the build chat (Dec 17, 20
 - **The phone's own calendar, not Google sign-in.** Adding events through the Shortcut avoids OAuth and Google's review for apps that read Gmail.
 - **Screenshots are read on the phone** (Extract Text from Image), so images never leave the device; only the text goes to the server.
 
+## Making the Shortcut short
+
+- **The server returns a calendar file (.ics) instead of the Shortcut adding events itself.** Building a Shortcut that loops through plans and adds each one takes about 25 actions to set up by hand. With a calendar file, iOS shows its own "Add All" screen with the alerts already set, so the Shortcut is 7 short steps.
+- **Shortcuts can't be generated on Windows.** Importable shortcut files have to be signed on a Mac, so the fix was making the Shortcut tiny, and sharing it by iCloud link so nobody else has to build it.
+- **The detailed version is kept** in the guide for anyone who wants to confirm plans one by one inside the Shortcut.
+
 ## Reminders
 
 - **An alert 1 hour before every timed event**, set when the event is added, using the calendar's own alerts so it works offline.
@@ -31,3 +37,12 @@ Why this project is built the way it is. Written from the build chat (Dec 17, 20
 ## Name
 
 - **Docket**, as in "what's on your docket today." Considered Said Yes, Count Me In, Lineup, Roundup and All In. All In was out because the All-In podcast dominates that name in tech.
+
+## Docket as its own app
+
+- **Most people don't use Apple Calendar**, and Android users can't use a Shortcut at all. So Docket became its own Home Screen app (like Life Rings) with a day-by-day view, styled after a reference with pastel cards, emoji and times.
+- **Android gets the share menu directly:** an installed web app can register as a share target, so sharing a WhatsApp message to Docket needs no Shortcut.
+- **No accounts, a private code instead.** Each person gets a random Docket code the first time they open the app; plans are saved under it in Upstash Redis, and the same code works on another device. Plans expire after 6 months without activity.
+- **The iPhone Shortcut keeps working** with one change: its URL points to /api/plans with the code, which answers in the same shape as before.
+- **Reminders inside the app come later.** Web push works on both platforms but is a bigger piece; for now each card has "Add to phone calendar" for an alert.
+- **Proposals count as plans.** The first real test ("Let meet Saturday at 2:30 pm") found nothing, because the prompt only accepted confirmed plans. Now anything with a day or time counts, marked "maybe" if it's still a question.

@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Docket — everything you said yes to, in one place</title>
 <meta name="description" content="Share any message, email, screenshot or event link from your iPhone. Docket finds the plan and puts it on your calendar, with a reminder an hour before.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟️</text></svg>">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -86,6 +88,7 @@
   ol.steps span { color: var(--muted); }
   .cta { display: inline-block; margin-top: 1.5rem; font: 700 1rem var(--font); font-stretch: 110%; background: var(--ink); color: var(--bg); text-decoration: none; border-radius: 10px; padding: .85rem 1.4rem; }
   .cta[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+  .addcal { display: inline-block; margin-top: 1rem; font: 700 .98rem var(--font); font-stretch: 108%; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 10px; padding: .65rem 1.1rem; text-decoration: none; }
   .fine { color: var(--muted); font-size: .92rem; margin-top: .8rem; }
   footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .92rem; }
   [hidden] { display: none !important; }
@@ -108,15 +111,17 @@
     <button class="go" id="go" type="button">Find the plans</button>
     <p class="status" id="status" role="status" aria-live="polite"></p>
     <div class="tickets" id="tickets"></div>
+    <a class="addcal" id="addcal" href="#" hidden>Add to my calendar</a>
   </section>
 
   <h2>On your iPhone</h2>
   <ol class="steps">
     <li><strong>Share it.</strong><span>In WhatsApp, Messages, Mail, Luma or a booking app, tap Share, then Docket. Screenshots work too.</span></li>
     <li><strong>Confirm the plan.</strong><span>Docket shows what it found, like "Coffee with Vince, Thursday 1 PM." Tap Add and it goes on your calendar with a reminder an hour before.</span></li>
-    <li><strong>See your day.</strong><span>Every morning at 8, a notification lists everything you're doing today, including the maybes.</span></li>
+    <li><strong>See your day.</strong><span>Open Docket from your Home Screen to see each day's plans, on iPhone or Android. On Android, Docket shows up right in the share menu.</span></li>
   </ol>
-  <a class="cta" id="getShortcut" href="#" aria-disabled="true">Get the Shortcut</a>
+  <a class="cta" href="/app">Open your Docket</a>
+  <a class="cta" id="getShortcut" href="#" aria-disabled="true" style="margin-left:.5rem;background:transparent;color:var(--ink);border:1.5px solid var(--ink)">Get the iPhone Shortcut</a>
   <p class="fine">Confirmation emails from Luma, Partiful and class bookings can be caught automatically with an iPhone automation. <a href="https://github.com/HarshikaSantoshi/docket/blob/main/docs/SHORTCUTS.md">Setup guide</a></p>
 
   <footer>
@@ -163,7 +168,7 @@ function ticket(p) {
 async function run() {
   const text = $("text").value.trim();
   if (!text) { $("status").textContent = "Paste a message first, or pick an example."; $("status").className = "status error"; return; }
-  $("go").disabled = true; $("tickets").innerHTML = "";
+  $("go").disabled = true; $("tickets").innerHTML = ""; $("addcal").hidden = true;
   $("status").className = "status"; $("status").textContent = "Reading…";
   try {
     const res = await fetch("/api/extract", {
@@ -175,6 +180,10 @@ async function run() {
     if (!data.plans.length) { $("status").textContent = data.message; return; }
     $("status").textContent = data.plans.length === 1 ? "Found 1 plan." : `Found ${data.plans.length} plans.`;
     $("tickets").innerHTML = data.plans.map(ticket).join("");
+    const q = new URLSearchParams({ text, now: nowIso(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    $("addcal").href = "/api/ics?" + q.toString();
+    $("addcal").textContent = data.plans.length === 1 ? "Add to my calendar" : `Add all ${data.plans.length} to my calendar`;
+    $("addcal").hidden = false;
   } catch (err) {
     $("status").textContent = err.message; $("status").className = "status error";
   } finally {
