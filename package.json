@@ -1,0 +1,8 @@
+{
+  "name": "docket",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Everything you said yes to, in one place. An iPhone Shortcut plus a small server that turns messages into calendar events.",
+  "engines": { "node": ">=18" }
+}

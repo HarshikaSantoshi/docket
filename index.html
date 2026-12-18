@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Docket — everything you said yes to, in one place</title>
+<meta name="description" content="Share any message, email, screenshot or event link from your iPhone. Docket finds the plan and puts it on your calendar, with a reminder an hour before.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #F4F6F8;
+    --ticket: #FFFFFF;
+    --ink: #15213B;
+    --muted: #5B6577;
+    --rule: #D8DDE4;
+    --stamp: #C2362B;
+    --maybe: #8A6A12;
+    --focus: #2F5BD3;
+    --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #10151F;
+      --ticket: #1A2130;
+      --ink: #E6EAF1;
+      --muted: #98A2B3;
+      --rule: #2A3344;
+      --stamp: #FF7A6E;
+      --maybe: #E3BE5A;
+      --focus: #8FB0FF;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.55 var(--font);
+         padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+  .wrap { max-width: 44rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+
+  h1 { font-weight: 800; font-stretch: 125%; font-size: clamp(2.1rem, 7vw, 3.4rem); line-height: 1.02; letter-spacing: -0.02em; margin: 0 0 1rem; max-width: 14ch; }
+  .lede { color: var(--muted); font-size: 1.15rem; max-width: 34rem; margin: 0 0 2.5rem; }
+  h2 { font-weight: 750; font-stretch: 112%; font-size: 1.35rem; margin: 3.5rem 0 1rem; letter-spacing: -0.01em; }
+
+  /* Try it */
+  .try { background: var(--ticket); border: 1px solid var(--rule); border-radius: 14px; padding: 1.1rem; }
+  .try label { display: block; font-weight: 600; margin-bottom: .5rem; }
+  textarea { width: 100%; min-height: 7rem; resize: vertical; font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg);
+             border: 1px solid var(--rule); border-radius: 10px; padding: .8rem .9rem; }
+  .samples { display: flex; flex-wrap: wrap; gap: .4rem; margin: .7rem 0 1rem; }
+  .samples button { font: 500 .88rem var(--font); background: transparent; color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: .35rem .8rem; cursor: pointer; }
+  .go { font: 700 1rem var(--font); font-stretch: 110%; background: var(--ink); color: var(--bg); border: 0; border-radius: 10px; padding: .8rem 1.4rem; cursor: pointer; }
+  .go:disabled { opacity: .55; cursor: progress; }
+  .status { min-height: 1.4rem; margin: .9rem 0 0; color: var(--muted); }
+  .status.error { color: var(--stamp); }
+
+  /* Tickets: the one bold element */
+  .tickets { display: grid; gap: 1rem; margin-top: 1.25rem; }
+  .ticket { position: relative; display: grid; grid-template-columns: 6.2rem 1fr; background: var(--ticket); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+  .stub { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem .5rem; border-right: 2px dashed var(--rule); text-align: center; }
+  .stub .dow { font-weight: 600; font-size: .85rem; color: var(--muted); }
+  .stub .day { font-weight: 800; font-stretch: 125%; font-size: 2.3rem; line-height: 1; }
+  .stub .mon { font-weight: 600; font-size: .85rem; color: var(--muted); }
+  .body { padding: 1rem 1.1rem; min-width: 0; }
+  .body .title { font-weight: 750; font-stretch: 108%; font-size: 1.2rem; line-height: 1.25; margin: 0 4.5rem .35rem 0; }
+  .body .when { font-weight: 600; }
+  .body .where, .body .notes, .body .who { color: var(--muted); font-size: .95rem; }
+  .body .alert { color: var(--muted); font-size: .85rem; margin-top: .45rem; }
+  .stamp { position: absolute; top: .8rem; right: .8rem; transform: rotate(-8deg); border: 2px solid currentColor; border-radius: 6px;
+           padding: .1rem .45rem; font-weight: 800; font-stretch: 115%; font-size: .78rem; color: var(--stamp); opacity: .9; }
+  .stamp.maybe { color: var(--maybe); }
+  .ticket { animation: print .35s ease-out both; }
+  @keyframes print { from { opacity: 0; transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { .ticket { animation: none; } }
+
+  /* How it works */
+  ol.steps { padding: 0; margin: 0; list-style: none; counter-reset: s; display: grid; gap: 1.1rem; }
+  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .2rem .8rem; }
+  ol.steps li::before { content: counter(s); grid-row: span 2; font-weight: 800; font-stretch: 125%; font-size: 1.6rem; line-height: 1.1; color: var(--muted); }
+  ol.steps strong { font-weight: 700; }
+  ol.steps span { color: var(--muted); }
+  .cta { display: inline-block; margin-top: 1.5rem; font: 700 1rem var(--font); font-stretch: 110%; background: var(--ink); color: var(--bg); text-decoration: none; border-radius: 10px; padding: .85rem 1.4rem; }
+  .cta[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+  .fine { color: var(--muted); font-size: .92rem; margin-top: .8rem; }
+  footer { margin-top: 4rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .92rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Everything you said yes to, in one place.</h1>
+  <p class="lede">Plans hide in WhatsApp, texts, emails, Luma and Partiful invites, and class bookings. Share any of them from your iPhone, and Docket puts the plan on your calendar with a reminder an hour before.</p>
+
+  <section class="try" aria-labelledby="try-label">
+    <label id="try-label" for="text">Try it with a message</label>
+    <textarea id="text" placeholder="Paste a message where a plan was agreed, like: Yes! Friday 7 works, see you at Zuni"></textarea>
+    <div class="samples" id="samples">
+      <button type="button" data-text="Haha yes let's do it! Thursday at 1 works, Blue Bottle on Mint Plaza?">Text from a friend</button>
+      <button type="button" data-text="You're registered for AI Builders Night. When: Saturday 6:30 – 9:00 PM. Where: The Midway, 900 Marin St, San Francisco. Add to calendar.">Luma confirmation</button>
+      <button type="button" data-text="Booking confirmed: Reformer Pilates with Ana, tomorrow 8:00 AM, Studio B. Please arrive 10 minutes early and bring grip socks.">Class booking</button>
+      <button type="button" data-text="maybe next tuesday evening for drinks? I'll confirm by Monday. Also can you send me the deck by Friday?">A maybe and a to-do</button>
+    </div>
+    <button class="go" id="go" type="button">Find the plans</button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <div class="tickets" id="tickets"></div>
+  </section>
+
+  <h2>On your iPhone</h2>
+  <ol class="steps">
+    <li><strong>Share it.</strong><span>In WhatsApp, Messages, Mail, Luma or a booking app, tap Share, then Docket. Screenshots work too.</span></li>
+    <li><strong>Confirm the plan.</strong><span>Docket shows what it found, like "Coffee with Vince, Thursday 1 PM." Tap Add and it goes on your calendar with a reminder an hour before.</span></li>
+    <li><strong>See your day.</strong><span>Every morning at 8, a notification lists everything you're doing today, including the maybes.</span></li>
+  </ol>
+  <a class="cta" id="getShortcut" href="#" aria-disabled="true">Get the Shortcut</a>
+  <p class="fine">Confirmation emails from Luma, Partiful and class bookings can be caught automatically with an iPhone automation. <a href="https://github.com/HarshikaSantoshi/docket/blob/main/docs/SHORTCUTS.md">Setup guide</a></p>
+
+  <footer>
+    Only the message you share is read, and nothing is saved. Open source under MIT. <a href="https://github.com/HarshikaSantoshi/docket">Code on GitHub</a>.
+  </footer>
+</main>
+
+<script>
+// Paste your iCloud Shortcut link here once it's shared.
+const SHORTCUT_URL = "";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+if (SHORTCUT_URL) { $("getShortcut").href = SHORTCUT_URL; $("getShortcut").removeAttribute("aria-disabled"); }
+
+function nowIso() {
+  const d = new Date(), off = -d.getTimezoneOffset(), sign = off >= 0 ? "+" : "-";
+  const pad = (n) => String(Math.floor(Math.abs(n))).padStart(2, "0");
+  const local = new Date(d.getTime() + off * 60000).toISOString().slice(0, 19);
+  return `${local}${sign}${pad(off / 60)}:${pad(off % 60)}`;
+}
+
+function ticket(p) {
+  const t = p.start_iso ? new Date(p.start_iso.slice(0, 19) + "Z") : null;
+  const opt = (o) => t ? t.toLocaleDateString("en-US", { ...o, timeZone: "UTC" }) : "";
+  const time = !t ? "" : p.all_day ? "All day" : t.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+  const endT = p.end_iso && !p.all_day ? new Date(p.end_iso.slice(0, 19) + "Z").toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" }) : "";
+  const stamp = p.kind === "reminder" ? "To do" : p.status === "maybe" ? "Maybe" : "Yes";
+  return `<article class="ticket">
+    <div class="stub" aria-hidden="true"><span class="dow">${esc(opt({ weekday: "short" }))}</span><span class="day">${esc(opt({ day: "numeric" }))}</span><span class="mon">${esc(opt({ month: "short" }))}</span></div>
+    <div class="body">
+      <p class="title">${esc(p.title)}</p>
+      <div class="when">${esc(opt({ weekday: "long", month: "long", day: "numeric" }))}${time ? `, ${esc(time)}${endT ? `–${esc(endT)}` : ""}` : ""}</div>
+      ${p.location ? `<div class="where">${esc(p.location)}</div>` : ""}
+      ${p.people?.length ? `<div class="who">With ${esc(p.people.join(", "))}</div>` : ""}
+      ${p.notes ? `<div class="notes">${esc(p.notes)}</div>` : ""}
+      <div class="alert">${p.kind === "reminder" ? "Goes in Reminders" : p.all_day ? "Added as an all-day event" : "Reminder 1 hour before"}</div>
+    </div>
+    <span class="stamp ${p.status === "maybe" ? "maybe" : ""}">${stamp}</span>
+  </article>`;
+}
+
+async function run() {
+  const text = $("text").value.trim();
+  if (!text) { $("status").textContent = "Paste a message first, or pick an example."; $("status").className = "status error"; return; }
+  $("go").disabled = true; $("tickets").innerHTML = "";
+  $("status").className = "status"; $("status").textContent = "Reading…";
+  try {
+    const res = await fetch("/api/extract", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, now: nowIso(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.message || "Something went wrong.");
+    if (!data.plans.length) { $("status").textContent = data.message; return; }
+    $("status").textContent = data.plans.length === 1 ? "Found 1 plan." : `Found ${data.plans.length} plans.`;
+    $("tickets").innerHTML = data.plans.map(ticket).join("");
+  } catch (err) {
+    $("status").textContent = err.message; $("status").className = "status error";
+  } finally {
+    $("go").disabled = false;
+  }
+}
+$("go").addEventListener("click", run);
+$("samples").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { $("text").value = b.dataset.text; run(); }));
+</script>
+</body>
+</html>
