@@ -15,6 +15,7 @@ const EVENT_SITES = /^(www\.)?(lu\.ma|luma\.com|partiful\.com|eventbrite\.[a-z.]
 const SYSTEM = `You read messages, emails, screenshots and event pages, and pull out plans the person has committed to, so they can go on their calendar.
 
 Rules:
+- Relative times like "in one hour" or "tomorrow" count from when that message was sent, if the screenshot shows it (a header like "Tue, Nov 3 at 12:44 PM"), not from now. Quoted or replied-to messages count too.
 - If a screenshot shows when the messages were sent (a header like "Wed, Dec 16" or "Yesterday"), read relative dates like "Saturday" from that day. Otherwise use the "now" timestamp to turn relative dates into real dates: "tomorrow", "Thursday" (the next Thursday after now, or today if now is Thursday and the time hasn't passed), "next week Tuesday", "tonight".
 - Be inclusive: any meetup, call, class, event or task with a day or time is a plan. The person shared this message on purpose because it has a plan in it.
 - status "confirmed" when it's agreed or booked (a booking, a registration, "see you then", "works for me", "let's meet Saturday at 2:30"). status "maybe" when it's tentative or still a question ("maybe", "I'll try", "pencil me in", "does Saturday work?"). Only leave out plans that were clearly declined or cancelled.
@@ -108,12 +109,18 @@ function nextDays(localDate, n) {
 // If the text names exactly one weekday and the date isn't that weekday, move it to the next one.
 function fixWeekday(p, text, localDate) {
   if (!p || !p.start || !/^\d{4}-\d{2}-\d{2}/.test(p.start)) return p;
-  const lower = String(text).toLowerCase();
+  const MONTH = "(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?";
+  // Weekdays inside a date ("Tue, Nov 3", "Tuesday 3 November") are chat headers, not plans.
+  const lower = String(text).toLowerCase()
+    .replace(new RegExp(`\\b(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)[a-z]*,?\\s+(${MONTH}\\s+\\d{1,2}|\\d{1,2}\\s+${MONTH})`, "g"), " ");
   const named = WEEKDAYS.filter((w) => new RegExp(`\\b(${w.toLowerCase()}|${w.slice(0, 3).toLowerCase()})\\b`).test(lower));
   if (named.length !== 1) return p;
   const want = WEEKDAYS.indexOf(named[0]);
   const got = new Date(p.start.slice(0, 10) + "T12:00:00Z").getUTCDay();
   if (want === got) return p;
+  const [, mm, dd] = p.start.slice(0, 10).split("-").map(Number);
+  const MONTHS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+  if (new RegExp(`\\b${MONTHS[mm - 1]}[a-z]*\\.?\\s+${dd}\\b|\\b${dd}\\s+${MONTHS[mm - 1]}`).test(lower)) return p;
   const next = nextDays(localDate, 8).find((d, i) => i > 0 && d.weekday === named[0]) || nextDays(localDate, 8).find((d) => d.weekday === named[0]);
   const shift = (s) => (s && /^\d{4}-\d{2}-\d{2}/.test(s) ? next.date + s.slice(10) : s);
   return { ...p, start: shift(p.start), end: p.end && p.end.slice(0, 10) === p.start.slice(0, 10) ? shift(p.end) : p.end };

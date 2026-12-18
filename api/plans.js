@@ -48,8 +48,12 @@ export default async function handler(req, res) {
       const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
       const isDupe = (p) => existing.some((e) => e.start_iso === p.start_iso &&
         (norm(e.title) === norm(p.title) || (p.location && norm(e.location).startsWith(norm(p.location).split(" ").slice(0, 3).join(" ")))));
-      const fresh = found.filter((p) => !isDupe(p));
-      const skipped = found.length - fresh.length;
+      // Leave out plans that already happened (an old chat), but say so.
+      const today = String(body.now || new Date().toISOString()).slice(0, 10);
+      const past = found.filter((p) => p.start_iso && p.start_iso.slice(0, 10) < today);
+      const upcoming = found.filter((p) => !past.includes(p));
+      const fresh = upcoming.filter((p) => !isDupe(p));
+      const skipped = upcoming.length - fresh.length;
       const added = fresh.map((p) => ({ ...p, id: newId(), done: false, source: String(body.source || "").slice(0, 40), added_at: new Date().toISOString() }));
       await savePlans(code, added);
       return send(res, 200, {
@@ -62,7 +66,10 @@ export default async function handler(req, res) {
           ? `Added to your Docket:\n${added.map((p) => p.line).join("\n")}`
           : skipped
             ? "Already on your Docket."
-            : "No plans found in that. Try sharing the message where the time was agreed.",
+            : past.length
+              ? `That plan already happened (${past.map((p) => p.line).join("; ")}), so it wasn't added.`
+              : "No plans found in that. Try sharing the message where the time was agreed.",
+        past: past.length,
       });
     }
 
