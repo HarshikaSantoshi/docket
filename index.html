@@ -114,15 +114,25 @@
     <a class="addcal" id="addcal" href="#" hidden>Add to my calendar</a>
   </section>
 
-  <h2>On your iPhone</h2>
+  <h2>On iPhone</h2>
   <ol class="steps">
     <li><strong>Share it.</strong><span>In WhatsApp, Messages, Mail, Luma or a booking app, tap Share, then Docket. Screenshots work too.</span></li>
     <li><strong>Confirm the plan.</strong><span>Docket shows what it found, like "Coffee with Vince, Thursday 1 PM." Tap Add and it goes on your calendar with a reminder an hour before.</span></li>
-    <li><strong>See your day.</strong><span>Open Docket from your Home Screen to see each day's plans, on iPhone or Android. On Android, Docket shows up right in the share menu.</span></li>
+    <li><strong>See your day.</strong><span>Open Docket from your Home Screen to see each day's plans.</span></li>
   </ol>
   <a class="cta" href="/app">Open your Docket</a>
   <a class="cta" id="getShortcut" href="#" aria-disabled="true" style="margin-left:.5rem;background:transparent;color:var(--ink);border:1.5px solid var(--ink)">Get the iPhone Shortcut</a>
+  <a class="cta" href="https://www.icloud.com/shortcuts/e14d31ed468241d9b57d7b02008294ac" style="margin-left:.5rem;background:transparent;color:var(--ink);border:1.5px solid var(--ink)">Get Docket Screen</a>
+  <p class="fine">On iPhone: add Docket to your Home Screen, copy your code from ⚙︎, then add the Shortcut and paste the code when it asks. For apps that don't share text, like Instagram, add Docket Screen too and set it up under Settings → Accessibility → Touch → Back Tap → Double Tap. Then double-tap the back of your phone on any chat.</p>
   <p class="fine">Confirmation emails from Luma, Partiful and class bookings can be caught automatically with an iPhone automation. <a href="https://github.com/HarshikaSantoshi/docket/blob/main/docs/SHORTCUTS.md">Setup guide</a></p>
+
+  <h2>On Android</h2>
+  <ol class="steps">
+    <li><strong>Install it.</strong><span>Open <a href="/app">get-my-docket.vercel.app/app</a> in Chrome, tap the ⋮ menu, then Add to Home screen (or Install app).</span></li>
+    <li><strong>Share to it.</strong><span>In WhatsApp, Messages or Gmail, long-press a message, tap Share, then Docket. It opens with the plan added. No Shortcut needed.</span></li>
+    <li><strong>See your day.</strong><span>Open Docket from your Home Screen to see each day's plans.</span></li>
+  </ol>
+  <p class="fine">Sharing screenshots to Docket on Android is coming next.</p>
 
   <footer>
     Only the message you share is read, and nothing is saved. Open source under MIT. <a href="https://github.com/HarshikaSantoshi/docket">Code on GitHub</a>.
@@ -131,7 +141,7 @@
 
 <script>
 // Paste your iCloud Shortcut link here once it's shared.
-const SHORTCUT_URL = "";
+const SHORTCUT_URL = "https://www.icloud.com/shortcuts/37b40b237962418692333ff156155e5a";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

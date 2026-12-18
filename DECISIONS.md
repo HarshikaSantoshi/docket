@@ -46,3 +46,16 @@ Why this project is built the way it is. Written from the build chat (Dec 17, 20
 - **The iPhone Shortcut keeps working** with one change: its URL points to /api/plans with the code, which answers in the same shape as before.
 - **Reminders inside the app come later.** Web push works on both platforms but is a bigger piece; for now each card has "Add to phone calendar" for an alert.
 - **Proposals count as plans.** The first real test ("Let meet Saturday at 2:30 pm") found nothing, because the prompt only accepted confirmed plans. Now anything with a day or time counts, marked "maybe" if it's still a question.
+
+## Fixes from testing on real chats
+
+- **Shortcut fields must be variables, not typed words.** The first Back Tap tests sent the literal word "Message"; the fix was picking the variable from the bar. Worth knowing for anyone building the Shortcut by hand.
+- **Weekdays come from the phone's local date, not UTC.** At 8:54 PM Thursday in California it's already Friday in UTC, which pushed "Saturday" a day early.
+- **The AI gets a list of the next 14 days with weekdays,** plus a check in code: if the text names one weekday and the date doesn't match, the date moves to that weekday. Weekdays inside chat date headers ("Tue, Nov 3") are ignored, and dates written out in the text are never overridden.
+- **gpt-oss-120b over gpt-oss-20b on Groq.** The smaller model misread cluttered screenshot text (a Saturday plan landed on a Wednesday); the larger one is still fast and costs fractions of a cent.
+- **Screenshot clutter is ignored** ("Business chat", "Seen 7h ago", message timestamps), and usernames become names (muskannagarwal → Muskan Agarwal), with the first name in the title.
+- **Relative times count from when the message was sent** if the screenshot shows it, and **plans that already happened aren't added**; the notification says so instead.
+- **Duplicates are skipped:** same start time and same title or place means "Already on your Docket."
+- **Light, Dark or Automatic** appearance, since the app followed the phone's dark mode and not everyone wants that.
+- **Shared shortcuts ask for each person's code** with an import question, so nobody's plans land in someone else's Docket. Apple's Gallery doesn't take submissions, so the links live on the website and in the app.
+- **Android screenshots are left for later.** Android shares text to Docket directly; reading shared images would need server-side text extraction.

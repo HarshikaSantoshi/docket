@@ -8,6 +8,20 @@ Plans don't only live in your calendar. They're in a WhatsApp thread, a text, an
 
 The AI runs on [Groq](https://groq.com).
 
+## Set up Docket (2 minutes)
+
+**iPhone**
+1. Open [get-my-docket.vercel.app/app](https://get-my-docket.vercel.app/app) in Safari, tap Share, then **Add to Home Screen**.
+2. Open Docket from your Home Screen, tap ⚙︎, and **Copy code**.
+3. Add the [Docket shortcut](https://www.icloud.com/shortcuts/37b40b237962418692333ff156155e5a) and paste your code when it asks.
+4. Add [Docket Screen](https://www.icloud.com/shortcuts/e14d31ed468241d9b57d7b02008294ac), then go to Settings → Accessibility → Touch → Back Tap → **Double Tap** → Docket Screen.
+
+Now, in any chat, either long-press a message → Share → **Docket**, or just double-tap the back of your phone. The plan shows up in Docket on the right day.
+
+**Android**
+1. Open [get-my-docket.vercel.app/app](https://get-my-docket.vercel.app/app) in Chrome, tap ⋮, then **Add to Home screen** (or Install app).
+2. In any app, long-press a message → Share → **Docket**.
+
 ## The app
 
 Open [get-my-docket.vercel.app/app](https://get-my-docket.vercel.app/app) and add it to your Home Screen.
@@ -25,7 +39,7 @@ Open [get-my-docket.vercel.app/app](https://get-my-docket.vercel.app/app) and ad
 4. **Morning summary.** An automation at 8 AM lists today's plans, including anything marked "Maybe."
 5. **Optional automations** catch confirmation emails (Luma, Partiful, class bookings) and messages like "see you at 6" on their own, with a tap to confirm.
 
-Setup steps are in [docs/SHORTCUTS.md](docs/SHORTCUTS.md).
+Get the shortcuts: [Docket](https://www.icloud.com/shortcuts/37b40b237962418692333ff156155e5a) and [Docket Screen](https://www.icloud.com/shortcuts/e14d31ed468241d9b57d7b02008294ac) (for Back Tap). Build-it-yourself steps are in [docs/SHORTCUTS.md](docs/SHORTCUTS.md).
 
 ## Privacy
 

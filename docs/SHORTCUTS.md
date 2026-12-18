@@ -1,5 +1,11 @@
 # Setting up Docket on your iPhone
 
+**Quickest way:** add the ready-made shortcuts.
+- [Docket](https://www.icloud.com/shortcuts/37b40b237962418692333ff156155e5a): asks for your Docket code once (open the app → ⚙︎ → Copy code).
+- [Docket Screen](https://www.icloud.com/shortcuts/e14d31ed468241d9b57d7b02008294ac): takes a screenshot and runs Docket. Set it to Back Tap → Double Tap.
+
+The steps below are for building them yourself.
+
 **Saving plans to the Docket app:** in either shortcut below, use `https://get-my-docket.vercel.app/api/plans` as the URL with POST, and add a third JSON field `code` with your Docket code (open the app → ⚙︎ → Copy code). Plans then show up in the app. The answer has the same shape, so the rest of the shortcut works unchanged.
 
 **Back Tap (like Pluck):** make a tiny shortcut "Docket Screen": **Take Screenshot** → **Run Shortcut: Docket** (input: *Screenshot*). Then Settings → Accessibility → Touch → Back Tap → **Double Tap** → Docket Screen. On any chat (Instagram, Discord, Teams), double-tap the back of your phone.
