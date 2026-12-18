@@ -18,13 +18,14 @@ Rules:
 - Use the "now" timestamp to turn relative dates into real dates: "tomorrow", "Thursday" (the next Thursday after now, or today if now is Thursday and the time hasn't passed), "next week Tuesday", "tonight".
 - Be inclusive: any meetup, call, class, event or task with a day or time is a plan. The person shared this message on purpose because it has a plan in it.
 - status "confirmed" when it's agreed or booked (a booking, a registration, "see you then", "works for me", "let's meet Saturday at 2:30"). status "maybe" when it's tentative or still a question ("maybe", "I'll try", "pencil me in", "does Saturday work?"). Only leave out plans that were clearly declined or cancelled.
+- Text from screenshots includes app labels and clutter: ignore things like "Business chat", "Active now", "You replied", "Seen 7h ago", "Message...", "Delivered" and message timestamps (those are when messages were sent, not plan times). The chat's name or username at the top is who the plan is with.
 - Messages are casual and may have typos ("let meet sat 2:30", "tmrw", "2.30pm"); read them the way a friend would.
 - kind "event" has a time or a place to be. kind "reminder" is a task with a deadline and no place ("send the deck by Friday").
 - Times are local to the person: write them as YYYY-MM-DDTHH:MM with no offset. If there's a date but no time, set all_day true and use T00:00.
 - If no end time is given, leave end empty.
 - title: short and human, like "Coffee with Vince", "Pilates", "AI Builders Night". Include the other person's name only if the text names them. Never use placeholders like [Name] or "someone"; if no name is given, leave it out ("Drinks", not "Drinks with [Name]").
 - location: the place or address as written, or "Zoom"/"Google Meet" for calls, or empty.
-- people: names of who it's with, from the message.
+- people: names of who it's with. Screenshots of chats usually show the other person's name (or the group name) at the top: that's who the plan is with. A sender name before a message ("Priya: see you at 7") counts too.
 - notes: one line of useful detail (what to bring, the link, the room), or empty.
 - emoji: one emoji that fits the plan (☕ coffee, 🧘 pilates, 🎉 party, 💻 call, 🍽️ dinner, 📦 a to-do).
 - If nothing is a plan, return an empty list.
@@ -153,7 +154,10 @@ export async function extractPlans({ text, now, tz }) {
       if (page) text = page.slice(0, MAX_TEXT);
     }
 
-    const weekday = new Date(now).toLocaleDateString("en-US", { weekday: "long", timeZone: tz || "UTC" });
+    // The weekday of the phone's own local date (not UTC). At 8:54 PM on Thursday
+    // in California it's already Friday in UTC, which made "Saturday" land on Friday.
+    const localDate = /^\d{4}-\d{2}-\d{2}/.test(now) ? now.slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const weekday = new Date(localDate + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
     const raw = await askGroq([
       { role: "system", content: SYSTEM },
       { role: "user", content: `now: ${now} (${weekday})${tz ? `, time zone ${tz}` : ""}\n\nText:\n${text}` },
