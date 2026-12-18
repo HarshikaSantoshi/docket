@@ -6,6 +6,7 @@
 <title>Docket</title>
 <meta name="description" content="Everything you said yes to, day by day.">
 <link rel="manifest" href="/manifest.json">
+<script>try { const t = localStorage.getItem("docket-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
 <meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10151F" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -37,7 +38,7 @@
     --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       color-scheme: dark;
       --bg: #10151F;
       --surface: #1A2130;
@@ -53,6 +54,22 @@
       --accent: #8FB0FF;
       --danger: #FF8A7E;
     }
+  }
+  :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #10151F;
+      --surface: #1A2130;
+      --ink: #E6EAF1;
+      --muted: #98A2B3;
+      --rule: #2A3344;
+      --butter: #E9D79E;
+      --mint: #B7DDC4;
+      --sky: #BBD2EC;
+      --lilac: #CEC2EC;
+      --peach: #EEC6B1;
+      --rose: #E7C2CC;
+      --accent: #8FB0FF;
+      --danger: #FF8A7E;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -109,6 +126,9 @@
   .actions { display: flex; flex-wrap: wrap; gap: .4rem; }
   .actions a, .actions button { font-size: .85rem; font-weight: 600; color: var(--card-ink); background: rgba(255,255,255,.55); border: 1px solid rgba(21,33,59,.2); border-radius: 999px; padding: .35rem .8rem; text-decoration: none; cursor: pointer; }
   .actions .del { color: #8E271F; }
+  .edit { display: grid; gap: .5rem; }
+  .edit label { display: grid; gap: .2rem; font-size: .8rem; font-weight: 600; }
+  .edit input { font: inherit; font-size: .95rem; color: var(--card-ink); background: rgba(255,255,255,.7); border: 1px solid rgba(21,33,59,.25); border-radius: 10px; padding: .5rem .6rem; }
 
   .empty { text-align: center; color: var(--muted); padding: 2.5rem 1rem; border: 1.5px dashed var(--rule); border-radius: 16px; }
   .empty strong { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: .3rem; }
@@ -133,6 +153,9 @@
   .sheet-row { display: flex; gap: .5rem; margin-top: .5rem; }
   .btn { background: var(--ink); color: var(--bg); border: 0; border-radius: 12px; padding: .65rem 1rem; font-weight: 700; cursor: pointer; }
   .btn.quiet { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bg); border-radius: 12px; padding: .25rem; gap: .25rem; }
+  .seg button { border: 0; background: transparent; border-radius: 9px; padding: .55rem 0; font-weight: 600; cursor: pointer; color: var(--muted); }
+  .seg button[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
   dialog hr { border: 0; border-top: 1px solid var(--rule); margin: 1.1rem 0; }
   dialog code { font-size: .82rem; word-break: break-all; background: var(--bg); padding: .1rem .3rem; border-radius: 4px; }
   [hidden] { display: none !important; }
@@ -176,6 +199,13 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <dialog id="settings">
+  <h3>Appearance</h3>
+  <div class="seg" role="radiogroup" aria-label="Appearance" id="themeSeg">
+    <button type="button" role="radio" data-theme-choice="auto">Automatic</button>
+    <button type="button" role="radio" data-theme-choice="light">Light</button>
+    <button type="button" role="radio" data-theme-choice="dark">Dark</button>
+  </div>
+  <hr>
   <h3>Your Docket code</h3>
   <p>Your plans are saved under this private code. There's no account; use the same code on another phone to see the same plans.</p>
   <div class="code" id="codeShow"></div>
@@ -273,7 +303,15 @@ function card(p) {
     <div class="more" hidden>
       ${p.notes ? `<div class="notes">${esc(p.notes)}</div>` : ""}
       ${p.people?.length ? `<div class="notes">With ${esc(p.people.join(", "))}</div>` : ""}
-      <div class="actions">
+      <form class="edit" data-act-form hidden>
+        <label>Title<input name="title" value="${esc(p.title)}" autocomplete="off"></label>
+        <label>With<input name="people" value="${esc((p.people || []).join(", "))}" placeholder="Names, separated by commas" autocomplete="off"></label>
+        <label>Where<input name="location" value="${esc(p.location || "")}" autocomplete="off"></label>
+        <div class="actions"><button type="submit" data-act="save">Save</button><button type="button" data-act="cancel">Cancel</button></div>
+      </form>
+      <div class="actions" data-actions>
+        ${!p.people?.length && !todo ? `<button data-act="edit" data-focus="people">Add who it's with</button>` : ""}
+        <button data-act="edit">Edit</button>
         ${p.status === "maybe" ? `<button data-act="confirm">It's confirmed</button>` : ""}
         <a href="${icsHref}">Add to phone calendar</a>
         <button class="del" data-act="delete">Remove</button>
@@ -294,6 +332,7 @@ function render() {
   $("list").innerHTML = list.length ? list.map(card).join("")
     : `<div class="empty"><strong>Nothing on your docket ${selected === t ? "today" : "this day"}.</strong>Paste a message below, or share one to Docket from any app.</div>`;
   $("list").querySelectorAll(".card").forEach((el) => {
+    el.querySelector("[data-act-form]")?.addEventListener("submit", (e) => { e.preventDefault(); saveEdit(el); });
     el.addEventListener("click", (e) => onCard(e, el));
     el.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === el) onCard(e, el); });
   });
@@ -319,6 +358,16 @@ async function onCard(e, el) {
   const id = el.dataset.id, p = plans.find((x) => x.id === id);
   const act = e.target.closest("[data-act]")?.dataset.act;
   if (e.target.closest("a")) return; // let "Add to phone calendar" open
+  if (e.target.closest("input")) return; // typing in the edit form
+  if (act === "edit") {
+    e.stopPropagation();
+    el.querySelector("[data-act-form]").hidden = false;
+    el.querySelector("[data-actions]").hidden = true;
+    el.querySelector(`[name="${e.target.closest("[data-act]").dataset.focus || "title"}"]`).focus();
+    return;
+  }
+  if (act === "cancel") { e.stopPropagation(); render(); return; }
+  if (act === "save") return; // handled by the form's submit
   if (!act) {
     const more = el.querySelector(".more"); more.hidden = !more.hidden;
     el.setAttribute("aria-expanded", String(!more.hidden));
@@ -331,6 +380,17 @@ async function onCard(e, el) {
     if (act === "delete") { plans = plans.filter((x) => x.id !== id); render(); await api("DELETE", null, `?code=${encodeURIComponent(CODE)}&id=${encodeURIComponent(id)}`); toast("Removed."); }
     save();
   } catch (err) { toast(err.message, true); load(); }
+}
+
+async function saveEdit(el) {
+  const id = el.dataset.id, p = plans.find((x) => x.id === id), f = el.querySelector("[data-act-form]");
+  const changes = {
+    title: f.title.value.trim() || p.title,
+    people: f.people.value.split(",").map((n) => n.trim()).filter(Boolean),
+    location: f.location.value.trim(),
+  };
+  Object.assign(p, changes); save(); render();
+  try { await api("PATCH", { id, ...changes }); toast("Saved."); } catch (err) { toast(err.message, true); load(); }
 }
 
 async function addText(text, source = "app") {
@@ -359,6 +419,24 @@ function toast(msg, isError = false) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 3200);
 }
 function grow() { const a = $("addText"); a.style.height = "auto"; a.style.height = Math.min(a.scrollHeight, 128) + "px"; }
+
+// ---------- Appearance ----------
+function applyTheme(choice) {
+  if (choice === "light" || choice === "dark") document.documentElement.dataset.theme = choice;
+  else delete document.documentElement.dataset.theme;
+  const dark = choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.removeAttribute("media"); m.content = dark ? "#10151F" : "#F4F6F8"; });
+  document.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.themeChoice === choice)));
+}
+let themeChoice = "auto";
+try { themeChoice = localStorage.getItem("docket-theme") || "auto"; } catch {}
+applyTheme(themeChoice);
+document.querySelectorAll("[data-theme-choice]").forEach((b) => b.addEventListener("click", () => {
+  themeChoice = b.dataset.themeChoice;
+  try { localStorage.setItem("docket-theme", themeChoice); } catch {}
+  applyTheme(themeChoice);
+}));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme(themeChoice));
 
 // ---------- Wiring ----------
 $("addForm").addEventListener("submit", (e) => { e.preventDefault(); addText($("addText").value); });
